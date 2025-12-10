@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>QR Display</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+  <style>body{font-family:Arial;padding:20px;display:flex;flex-direction:column;align-items:center}</style>
+</head>
+<body>
+  <h2>QR Display (Large)</h2>
+  <div id="q" style="padding:10px;background:#fff;border-radius:8px"></div>
+  <div id="info" style="margin-top:10px"></div>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyDeLqOuca8tge4tOpgD7LKPIFubLew6ljQ",
+    authDomain: "attendance-management-sy-da7cd.firebaseapp.com",
+    databaseURL: "https://attendance-management-sy-da7cd-default-rtdb.firebaseio.com",
+    projectId: "attendance-management-sy-da7cd",
+    storageBucket: "attendance-management-sy-da7cd.firebasestorage.app",
+    messagingSenderId: "222467905728",
+    appId: "1:222467905728:web:e3a6b729c7d8b813497525",
+    measurementId: "G-H6R4YFBNMB"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  const qdiv = document.getElementById('q');
+  const info = document.getElementById('info');
+
+  // optional global node; attendance-system.html does not write here by default,
+  // but you may push a global QR to this path if needed.
+  db.ref('current_global_qr').on('value', s => {
+    const val = s.val();
+    qdiv.innerHTML = '';
+    if (val && val.token) {
+      new QRCode(qdiv, { text: val.token, width:400, height:400 });
+      info.innerText = 'Expires: ' + new Date(val.expiry).toLocaleTimeString();
+    } else {
+      info.innerText = 'No global QR active';
+    }
+  });
+</script>
+</body>
+</html>
